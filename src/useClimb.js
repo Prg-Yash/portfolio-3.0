@@ -62,7 +62,7 @@ export function useClimb(paused) {
       to,
       elapsed: 0,
       lastTime: performance.now(),
-      duration: Math.abs(to - state.position) * legDuration,
+      duration: Math.sqrt(Math.abs(to - state.position)) * legDuration,
     };
     setMoving(true);
   }, []);

@@ -397,7 +397,7 @@ export default function TrailDialog({
                 key={place}
                 onClick={() => {
                   close();
-                  travel(i, true);
+                  travel(i, false);
                 }}
               >
                 <b />

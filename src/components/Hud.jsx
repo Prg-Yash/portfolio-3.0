@@ -88,7 +88,7 @@ export function Footer({ climb }) {
             <button
               id="ahead"
               className="pixel orange small"
-              onClick={() => (last ? travel(0, true) : advance(1))}
+              onClick={() => (last ? travel(0, false) : advance(1))}
               aria-label={
                 last ? "Restart climb" : "Continue to " + trail[stop + 1].name
               }

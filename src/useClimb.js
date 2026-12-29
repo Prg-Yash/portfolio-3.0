@@ -184,23 +184,48 @@ export function useTrailControls({ paused, advance, showMap, cycle }) {
   useEffect(() => {
     if (paused) return;
     let lastWheel = 0,
+      lastInnerScroll = 0,
       origin;
     const direction = (e) =>
       Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const getActiveScroller = () => {
+      const note = document.querySelector("main .note");
+      if (!note) return null;
+      const inner = note.querySelector(".note-scroll");
+      if (inner && inner.scrollHeight > inner.clientHeight + 2) return inner;
+      if (note.scrollHeight > note.clientHeight + 2) return note;
+      return null;
+    };
     function wheel(e) {
       if (e.ctrlKey) return;
+      const isVertical = Math.abs(e.deltaY) >= Math.abs(e.deltaX);
       const delta = direction(e);
-      const box = e.target.closest(".note");
-      if (
-        box &&
-        (delta > 0
-          ? box.scrollHeight - box.clientHeight - box.scrollTop > 2
-          : box.scrollTop > 2)
-      )
-        return;
+      if (Math.abs(delta) < 1) return;
+      const now = Date.now();
+      if (isVertical) {
+        const scroller = getActiveScroller();
+        if (scroller) {
+          const canScroll =
+            e.deltaY > 0
+              ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 2
+              : scroller.scrollTop > 2;
+          if (canScroll) {
+            lastInnerScroll = now;
+            if (!scroller.contains(e.target)) {
+              e.preventDefault();
+              scroller.scrollTop += e.deltaY;
+            }
+            return;
+          }
+          // Brief edge lock prevents momentum scrolling from kicking off the checkpoint.
+          if (now - lastInnerScroll < 700) {
+            e.preventDefault();
+            return;
+          }
+        }
+      }
       e.preventDefault();
       if (Math.abs(delta) < 4) return;
-      const now = Date.now();
       if (now - lastWheel > 260) advance(Math.sign(delta));
       lastWheel = now;
     }
@@ -230,15 +255,11 @@ export function useTrailControls({ paused, advance, showMap, cycle }) {
       origin = null;
       const dx = x - e.changedTouches[0].clientX,
         dy = y - e.changedTouches[0].clientY;
-      const box = el.closest(".note");
+      const scroller = getActiveScroller();
       if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 48) {
         if (el.closest(".gallery")) cycle(Math.sign(dx));
         else advance(Math.sign(dx));
-      } else if (
-        Math.abs(dy) > 52 &&
-        (!box || box.scrollHeight <= box.clientHeight)
-      )
-        advance(Math.sign(dy));
+      } else if (Math.abs(dy) > 52 && !scroller) advance(Math.sign(dy));
     }
     window.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("keydown", down);

@@ -169,21 +169,40 @@ const typeLabel = {
 function Experience({ open, year, setYear }) {
   const era = eras[year] || eras[0];
   const eraItems = milestones.filter((m) => m.era === era.id);
+  const listRef = useRef(null);
+  const [hasMore, setHasMore] = useState(false);
+
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTop = 0;
+    const check = () => {
+      setHasMore(el.scrollHeight - el.clientHeight - el.scrollTop > 4);
+    };
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      el.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [year]);
+
   return (
     <>
-      <h2>My journey</h2>
-      <div id="years" role="group" aria-label="Journey eras">
-        {eras.map((e, i) => (
-          <button
-            key={e.id}
-            aria-pressed={i === year}
-            onClick={() => setYear(i)}
-          >
-            {e.range}
-          </button>
-        ))}
-      </div>
-      <div id="story" aria-live="polite">
+      <div className="note-head">
+        <h2>My journey</h2>
+        <div id="years" role="group" aria-label="Journey eras">
+          {eras.map((e, i) => (
+            <button
+              key={e.id}
+              aria-pressed={i === year}
+              onClick={() => setYear(i)}
+            >
+              {e.range}
+            </button>
+          ))}
+        </div>
         <div className="era-head">
           <h3>
             {era.name} <small>({era.fullRange})</small>
@@ -191,7 +210,13 @@ function Experience({ open, year, setYear }) {
           <span className="era-count">{eraItems.length} milestones</span>
         </div>
         <p className="era-tagline">{era.tagline}</p>
-        <ul className="milestone-mini">
+      </div>
+      <div className="milestone-wrap" data-more={hasMore ? "true" : "false"}>
+        <ul
+          className="milestone-mini note-scroll"
+          ref={listRef}
+          aria-live="polite"
+        >
           {eraItems.map((m) => (
             <li key={`${m.year}-${m.title}`}>
               <div className="ms-top">
@@ -209,10 +234,11 @@ function Experience({ open, year, setYear }) {
           ))}
         </ul>
       </div>
-      <div className="note-actions">
+      <div className="note-actions note-foot">
         <button className="pixel orange small" onClick={() => open("timeline")}>
           Full timeline ({milestones.length})
         </button>
+        {hasMore && <span className="scroll-hint">Scroll for more ↓</span>}
       </div>
     </>
   );

@@ -1,7 +1,15 @@
 import { useLayoutEffect, useEffect, useState, useRef } from "react";
 import { gsap } from "gsap";
 import { drawLogo } from "../game/logo";
-import { trail, journey, email, socialLinks, projects } from "../content";
+import {
+  about,
+  trail,
+  eras,
+  milestones,
+  contact,
+  socialLinks,
+  projects as allProjects,
+} from "../content";
 import { PlayIcon } from "./Icons";
 
 function Home({ begin }) {
@@ -14,7 +22,7 @@ function Home({ begin }) {
       <h1 aria-label="Yash Nimse">
         <canvas ref={title} id="name" />
       </h1>
-      <div className="role">Full-stack Developer</div>
+      <div className="role">{about.role}</div>
       <button className="pixel orange" id="begin" onClick={begin}>
         <PlayIcon />
         Start Climb
@@ -22,51 +30,89 @@ function Home({ begin }) {
     </>
   );
 }
+
 function About({ open }) {
   return (
     <>
-      <h2>Hey, I’m Yash!</h2>
-      <p>
-        I’m a full-stack developer from Mumbai and co-founder of{" "}
-        <a href="https://devally.in/" target="_blank" rel="noopener">
-          DevAlly
-        </a>
-        . I build web apps, mobile experiences and AI tools. Between projects, I
-        study computer engineering at SIES GST.
-      </p>
+      <h2>{about.greeting}</h2>
+      <p className="bio-lead">{about.paragraphs[0]}</p>
       <div className="stats">
-        <span>
-          <b>5+</b>Years building
-        </span>
-        <span>
-          <b>25+</b>Client projects
-        </span>
-        <span>
-          <b>5×</b>Hackathon wins
-        </span>
+        {about.stats.map(([num, label]) => (
+          <span key={label}>
+            <b>{num}</b>
+            {label}
+          </span>
+        ))}
       </div>
-      <button className="pixel small orange" onClick={() => open("skills")}>
-        Open my toolkit
-      </button>
+      <div className="meta-strip">
+        {about.highlights.map((item) => (
+          <div className="meta-row" key={item.label}>
+            <span className="meta-k">{item.label}</span>
+            <span className="meta-v">
+              {item.url ? (
+                <a href={item.url} target="_blank" rel="noopener">
+                  {item.value}
+                </a>
+              ) : (
+                item.value
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="note-actions">
+        <button className="pixel small orange" onClick={() => open("skills")}>
+          Open my toolkit
+        </button>
+        <button className="pixel small pale" onClick={() => open("about")}>
+          Full bio
+        </button>
+      </div>
     </>
   );
 }
-function Work({ open, cycle, index, reduced }) {
-  const project = projects[index],
+
+const sectors = [
+  { id: "ALL", label: "All", count: allProjects.length },
+  {
+    id: "PERSONAL",
+    label: "Personal",
+    count: allProjects.filter((p) => p.sector === "PERSONAL").length,
+  },
+  {
+    id: "CLIENT",
+    label: "Client",
+    count: allProjects.filter((p) => p.sector === "CLIENT").length,
+  },
+];
+
+function Work({ open, sector, setSector, projects, cycle, index, reduced }) {
+  const project = projects[index] || allProjects[0],
     card = useRef(null);
   useLayoutEffect(() => {
-    if (reduced) return;
+    if (reduced || !card.current) return;
     const tween = gsap.fromTo(
       card.current,
       { opacity: 0.25 },
       { opacity: 1, duration: 0.26 },
     );
     return () => tween.kill();
-  }, [index, reduced]);
+  }, [index, sector, reduced]);
   const details = () => open("project");
   return (
     <>
       <h2>Selected work</h2>
+      <div className="tabs" role="group" aria-label="Filter projects">
+        {sectors.map((s) => (
+          <button
+            key={s.id}
+            aria-pressed={sector === s.id}
+            onClick={() => setSector(s.id)}
+          >
+            {s.label} ({s.count})
+          </button>
+        ))}
+      </div>
       <div className="gallery">
         <button
           className="pixel pale square"
@@ -93,81 +139,180 @@ function Work({ open, cycle, index, reduced }) {
         </button>
       </div>
       <div id="projectsub" aria-live="polite">
-        {index + 1} / {projects.length} · {project.category}
+        <span className="proj-meta">
+          {index + 1} / {projects.length} · {project.sector} · {project.year}
+        </span>
+        <span className="proj-tagline">{project.category}</span>
       </div>
-      <button className="pixel orange small" onClick={details}>
-        View project
-      </button>
+      <div className="note-actions">
+        <button className="pixel orange small" onClick={details}>
+          View project
+        </button>
+        <button className="pixel pale small" onClick={() => open("archive")}>
+          All works ({allProjects.length})
+        </button>
+      </div>
     </>
   );
 }
-function Experience({ year, setYear }) {
-  const [heading, story] = journey[year];
+
+const typeLabel = {
+  education: "Education",
+  win: "Win",
+  hackathon: "Hackathon",
+  internship: "Internship",
+  leadership: "Leadership",
+  venture: "Venture",
+  achievement: "Achievement",
+};
+
+function Experience({ open, year, setYear }) {
+  const era = eras[year] || eras[0];
+  const eraItems = milestones.filter((m) => m.era === era.id);
   return (
     <>
       <h2>My journey</h2>
-      <div id="years">
-        {journey.map(([label], i) => (
+      <div id="years" role="group" aria-label="Journey eras">
+        {eras.map((e, i) => (
           <button
-            key={label}
+            key={e.id}
             aria-pressed={i === year}
             onClick={() => setYear(i)}
           >
-            {2023 + i}
+            {e.range}
           </button>
         ))}
       </div>
       <div id="story" aria-live="polite">
-        <h3>{heading}</h3>
-        <p>{story}</p>
+        <div className="era-head">
+          <h3>
+            {era.name} <small>({era.fullRange})</small>
+          </h3>
+          <span className="era-count">{eraItems.length} milestones</span>
+        </div>
+        <p className="era-tagline">{era.tagline}</p>
+        <ul className="milestone-mini">
+          {eraItems.map((m) => (
+            <li key={`${m.year}-${m.title}`}>
+              <div className="ms-top">
+                <span className={`ms-badge ms-${m.type}`}>
+                  {typeLabel[m.type] || m.type}
+                </span>
+                <span className="ms-year">{m.year}</span>
+              </div>
+              <strong>{m.title}</strong>
+              <span className="ms-org">
+                {m.organization} · {m.location}
+              </span>
+              <span className="ms-hi">{m.highlight}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="note-actions">
+        <button className="pixel orange small" onClick={() => open("timeline")}>
+          Full timeline ({milestones.length})
+        </button>
       </div>
     </>
   );
 }
+
 function Contact() {
   const mail = useRef(null),
-    timer = useRef();
+    phoneRef = useRef(null),
+    timer = useRef(),
+    phoneTimer = useRef();
   const [message, setMessage] = useState("Copy email");
-  useEffect(() => () => clearTimeout(timer.current), []);
-  async function copy() {
+  const [phoneMsg, setPhoneMsg] = useState("Copy phone");
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      clearTimeout(phoneTimer.current);
+    },
+    [],
+  );
+  async function copyValue(value, nodeRef, setLabel, resetLabel, timerRef) {
     try {
-      await navigator.clipboard.writeText(email);
-      setMessage("Email copied!");
+      await navigator.clipboard.writeText(value);
+      setLabel("Copied!");
     } catch {
-      if (!mail.current) return;
+      if (!nodeRef.current) return;
       const selection = getSelection(),
         range = document.createRange();
-      range.selectNodeContents(mail.current);
+      range.selectNodeContents(nodeRef.current);
       selection.removeAllRanges();
       selection.addRange(range);
-      setMessage("Email selected");
+      setLabel("Selected");
     }
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMessage("Copy email"), 2100);
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setLabel(resetLabel), 2100);
   }
   return (
     <>
-      <h2>Let’s build together.</h2>
-      <a className="mail" ref={mail} href={"mailto:" + email}>
-        {email}
-      </a>
-      <button className="pixel small orange" onClick={copy} aria-live="polite">
-        {message}
-      </button>
+      <h2>{contact.heading}</h2>
+      <p className="contact-sub">{contact.subline}</p>
+      <div className="contact-lines">
+        <a className="mail" ref={mail} href={"mailto:" + contact.email}>
+          {contact.email}
+        </a>
+        <a
+          className="phone"
+          ref={phoneRef}
+          href={"tel:" + contact.phone.replace(/\s+/g, "")}
+        >
+          {contact.phone}
+        </a>
+      </div>
+      <div className="note-actions">
+        <button
+          className="pixel small orange"
+          onClick={() =>
+            copyValue(contact.email, mail, setMessage, "Copy email", timer)
+          }
+          aria-live="polite"
+        >
+          {message}
+        </button>
+        <button
+          className="pixel small pale"
+          onClick={() =>
+            copyValue(
+              contact.phone,
+              phoneRef,
+              setPhoneMsg,
+              "Copy phone",
+              phoneTimer,
+            )
+          }
+          aria-live="polite"
+        >
+          {phoneMsg}
+        </button>
+      </div>
       <div className="socials">
         {socialLinks.map(([label, url]) => (
-          <a key={label} href={url}>
+          <a key={label} href={url} target="_blank" rel="noopener">
             {label}
           </a>
         ))}
       </div>
+      <div className="contact-foot">
+        <span>{contact.location}</span>
+        <span>·</span>
+        <span>{contact.copyright}</span>
+      </div>
     </>
   );
 }
+
 const ids = ["home", "about", "work", "history", "contact"];
 export default function Checkpoint({
   climb,
   open,
+  sector,
+  setSector,
+  projects,
   index,
   cycle,
   year,
@@ -210,9 +355,19 @@ export default function Checkpoint({
       {stop === 0 && <Home begin={() => advance(1)} />}
       {stop === 1 && <About open={open} />}
       {stop === 2 && (
-        <Work open={open} cycle={cycle} index={index} reduced={reduced} />
+        <Work
+          open={open}
+          sector={sector}
+          setSector={setSector}
+          projects={projects}
+          cycle={cycle}
+          index={index}
+          reduced={reduced}
+        />
       )}
-      {stop === 3 && <Experience year={year} setYear={setYear} />}
+      {stop === 3 && (
+        <Experience open={open} year={year} setYear={setYear} />
+      )}
       {stop === 4 && <Contact />}
     </section>
   );

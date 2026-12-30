@@ -1,0 +1,707 @@
+header .pixel.game-entry {
+  --face: #ffd35f;
+  --edge: #d87931;
+  --light: #fff19b;
+}
+.game-entry svg {
+  width: 1.16em;
+}
+@media (max-width: 435px) {
+  header .actions {
+    gap: 10px;
+  }
+  header .actions .pixel {
+    font-size: clamp(15px, 4.7vw, 20px);
+    height: 39px;
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  header .actions .pixel.square {
+    width: 36px;
+    padding: 0;
+  }
+}
+@media (max-width: 365px) {
+  header .actions .pixel {
+    font-size: 4.5vw;
+    padding-inline: 5px;
+  }
+  header .actions {
+    gap: 8px;
+  }
+  header .actions .pixel.square {
+    width: 30px;
+  }
+}
+.playing #actor,
+.playing #greet,
+.playing #stoke {
+  display: none;
+}
+.playing #shade {
+  background: linear-gradient(
+    #170c363d,
+    transparent 24%,
+    transparent 78%,
+    #150c2aa8
+  );
+}
+.race {
+  --ui: clamp(21px, min(2.1vw, 3.6vh), 36px);
+  --space: clamp(16px, min(3vw, 4vh), 50px);
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  touch-action: none;
+  outline: 0;
+  color: var(--paper);
+  font:
+    var(--ui)/1 Pixel,
+    monospace;
+  text-shadow: 0 2px 0 var(--ink);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.race-bar,
+.race-buttons,
+.race-stats,
+.race-stats span,
+.race-route,
+.race-help,
+.game-pad,
+.race-help span,
+.race-time,
+.finish-stars {
+  display: flex;
+  align-items: center;
+}
+.race-bar {
+  position: absolute;
+  top: max(env(safe-area-inset-top), var(--space));
+  left: var(--space);
+  right: var(--space);
+  justify-content: space-between;
+}
+.hud-board {
+  background: #211531e8;
+  box-shadow:
+    0 -3px #1b122b,
+    0 3px #160b29,
+    -3px 0 #1b122b,
+    3px 0 #1b122b,
+    inset 0 2px #694053,
+    inset 0 -2px #472842;
+  height: 1.83em;
+  padding: 0 0.53em;
+  gap: 0.56em;
+}
+.race-stats span {
+  gap: 0.28em;
+}
+.race-stats .hearts {
+  gap: 0.09em;
+  padding-right: 0.53em;
+  border-right: 2px solid #76505e;
+}
+.hearts svg {
+  width: 1.08em;
+}
+.race-route {
+  text-align: center;
+  flex-direction: column;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(24vw, 340px);
+  color: #fff6d8;
+  gap: 0.34em;
+  text-shadow:
+    2px 0 var(--ink),
+    -2px 0 var(--ink),
+    0 -2px var(--ink),
+    0 3px var(--ink);
+  font-size: 1.06em;
+}
+.race-line {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  width: 100%;
+  height: 6px;
+  background: #463153;
+  box-shadow: 0 0 0 3px var(--ink);
+  align-items: center;
+}
+.race-line b {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  background: #ffae39;
+  border-top: 2px solid #fff68e;
+}
+.race-line i {
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  background: #a48786;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.race-line i.lit {
+  background: #ffbe32;
+  border-top: 2px solid #fff5b3;
+}
+.race-buttons {
+  gap: 0.67em;
+}
+.race-buttons .pixel {
+  font-size: 1em;
+}
+.race-time {
+  gap: 0.28em;
+  min-width: 4.8em;
+}
+.race-title,
+.race-tip,
+.race-help {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+}
+.race-title {
+  top: 24%;
+  width: 100%;
+  font-size: clamp(21px, min(2.65vw, 4.2vh), 50px);
+  color: #281632;
+  text-shadow: 0 2px #ffebb9;
+}
+.race-title canvas {
+  display: block;
+  width: min(67vw, 103vh);
+  margin: 0 auto 0.24em;
+}
+.race-title small {
+  display: block;
+  margin-top: 0.4em;
+}
+.race-tip {
+  top: 21%;
+  color: #ffedac;
+  font-size: 1.07em;
+  background: #22162be3;
+  padding: 0.3em 0.68em;
+  box-shadow:
+    3px 0 #281737,
+    -3px 0 #281737;
+  white-space: nowrap;
+}
+.race-tip:empty {
+  display: none;
+}
+.race-help {
+  bottom: max(var(--space), env(safe-area-inset-bottom));
+  gap: 1.4em;
+  font-size: 0.93em;
+  white-space: nowrap;
+}
+.race-help span {
+  gap: 0.3em;
+}
+.race-help kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45em;
+  height: 1.32em;
+  background: #fff1cb;
+  box-shadow:
+    0 3px #bc8363,
+    0 0 0 2px var(--ink),
+    0 4px 0 2px var(--ink);
+  font: inherit;
+  color: var(--ink);
+  text-shadow: none;
+  padding: 0 5px;
+  margin-right: 3px;
+  border: 0;
+}
+.game-pad {
+  display: none;
+}
+.race-veil {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  background: #160e2a8c;
+  place-items: center;
+  padding: 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.race-veil.victory {
+  background: #160e2a50;
+}
+.race-menu {
+  width: min(385px, 100%);
+  background: var(--paper);
+  border: 3px solid #c67c51;
+  box-shadow:
+    inset 0 0 0 3px #ffda91,
+    0 0 0 4px var(--ink),
+    0 7px var(--ink);
+  text-align: center;
+  padding: 23px 25px;
+  color: var(--ink);
+  text-shadow: none;
+  touch-action: pan-y;
+}
+.race-menu h2 {
+  font: 40px/1 Pixel;
+  margin: 7px auto 14px;
+}
+.race-kicker {
+  color: #a54a26;
+  font: 19px/1 Pixel;
+  letter-spacing: 0.1em;
+}
+.race-menu p {
+  font:
+    550 14px/1.53 Inter,
+    sans-serif;
+  margin: 10px auto;
+}
+.race-menu button {
+  margin: 18px auto 0;
+  font-size: 23px;
+}
+.race-menu button.pixel {
+  width: min(215px, 100%);
+}
+.race-menu .back-trail {
+  font-size: 20px;
+  text-decoration: underline;
+}
+.finish-stars {
+  justify-content: center;
+  gap: 9px;
+  filter: drop-shadow(0px 2px #af5624);
+}
+.finish-stars svg {
+  font-size: 32px;
+}
+@media (max-width: 790px) {
+  .race {
+    --ui: clamp(16px, 3.1vw, 21px);
+  }
+  .race-route {
+    width: 24vw;
+  }
+  .race-help {
+    font-size: 17px;
+    gap: 1em;
+  }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .race-help {
+    display: none;
+  }
+  .game-pad {
+    display: flex;
+    position: absolute;
+    bottom: max(5vh, env(safe-area-inset-bottom));
+    left: var(--space);
+    right: var(--space);
+    gap: clamp(13px, 2.6vw, 28px);
+  }
+  .race .game-pad button {
+    font-size: clamp(26px, 6vw, 37px);
+    width: clamp(49px, 14vw, 76px);
+    height: clamp(50px, 14vw, 76px);
+    padding: 0;
+    touch-action: none;
+  }
+  .race .game-pad button.held {
+    translate: 0 3px;
+    filter: brightness(0.85);
+  }
+  .game-pad button:nth-child(3) {
+    margin-left: auto;
+  }
+  .race .game-pad button:nth-child(4) {
+    width: clamp(66px, 18vw, 96px);
+    height: clamp(58px, 17vw, 87px);
+  }
+}
+@media (max-width: 640px) {
+  .race {
+    --ui: clamp(15px, 4.5vw, 21px);
+  }
+  .race-route {
+    width: 55vw;
+    top: calc(100% + 21px);
+    font-size: 1.14em;
+  }
+  .race-buttons {
+    gap: 10px;
+  }
+  .race-buttons .pixel {
+    width: 2em;
+    height: 2em;
+  }
+  .hud-board {
+    gap: 0.35em;
+    padding: 0 0.4em;
+  }
+  .race-stats .hearts {
+    padding-right: 0.33em;
+  }
+  .race-title {
+    top: 27%;
+  }
+  .race-title canvas {
+    width: 97vw;
+  }
+  .race-tip {
+    top: max(122px, 20%);
+    font-size: clamp(16px, 4.8vw, 22px);
+  }
+}
+@media (max-height: 520px) {
+  .race {
+    --ui: 17px;
+    --space: 13px;
+  }
+  .race-route {
+    width: 21vw;
+    top: 0;
+    font-size: 16px;
+  }
+  .race-title {
+    top: 23%;
+    font-size: 18px;
+  }
+  .race-title canvas {
+    width: min(68vw, 103vh);
+  }
+  .race-tip {
+    top: 20%;
+  }
+  .race .game-pad {
+    bottom: 12px;
+  }
+  .race .game-pad button {
+    width: 50px;
+    height: 46px;
+    font-size: 25px;
+  }
+  .race .game-pad button:nth-child(4) {
+    width: 68px;
+    height: 54px;
+  }
+  .race-menu {
+    padding: 12px;
+    width: min(520px, 100%);
+  }
+  .race-menu h2 {
+    margin: 4px auto;
+    font-size: 29px;
+  }
+  .race-menu p {
+    font-size: 13px;
+    margin: 5px 0;
+  }
+  .race-menu button {
+    font-size: 19px;
+    margin: 10px 9px 0;
+  }
+  .race-menu button.pixel {
+    display: inline-flex;
+    width: 145px;
+  }
+}
+@media (max-height: 520px) and (max-width: 510px) {
+  .race-route {
+    display: none;
+  }
+}
+#game-audio:not([aria-pressed="true"]) .loud,
+#game-audio[aria-pressed="true"] .mute {
+  display: none;
+}
+@media (max-width: 365px) {
+  .race-bar {
+    left: 10px;
+    right: 10px;
+  }
+  .race {
+    --ui: 14px;
+  }
+  .race-buttons {
+    gap: 9px;
+  }
+}
+
+/* Keep the exit outside the jump path and the touch controls. */
+.race .race-exit {
+  position: absolute;
+  z-index: 1;
+  left: var(--space);
+  top: calc(
+    max(env(safe-area-inset-top), var(--space)) + 1.84 * var(--ui) + 17px
+  );
+  font-size: clamp(18px, 0.79em, 28px);
+  height: 2em;
+  padding-inline: 0.58em;
+  gap: 0.32em;
+}
+.race-exit svg {
+  width: 0.85em;
+}
+.race-veil.at-flag {
+  background: #170e2a66;
+  overflow: hidden;
+}
+.race-menu.flag-note {
+  width: min(452px, 100%);
+  max-height: calc(100dvh - 52px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  min-width: 0;
+}
+.flag-ribbon {
+  margin: -16px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #42233c;
+  color: #ffe8af;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset 0 3px #744055,
+    inset 0 -3px #2e192f;
+  padding: 9px 18px;
+  font-size: 22px;
+}
+.flag-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 24px 0;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+.flag-body:focus-visible {
+  outline: 2px solid #ae5c22;
+  outline-offset: -7px;
+}
+.flag-body p {
+  user-select: text;
+}
+.flag-body .years button {
+  margin: 0;
+  font-size: 22px;
+}
+.flag-body .story {
+  min-height: 105px;
+}
+.flag-body .stats {
+  margin: 18px 0 6px;
+}
+.flag-body .stats span {
+  flex: 1;
+}
+.flag-body h3 {
+  margin: 10px 0 5px;
+}
+.flag-actions {
+  padding: 16px 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 23px;
+  border-top: 2px dashed #e8ba83;
+  margin: 10px 10px 0;
+}
+.flag-actions button.pixel,
+.flag-actions button.back-trail {
+  margin: 0;
+  width: auto;
+  white-space: nowrap;
+}
+.flag-actions .pixel span {
+  font-size: 1.3em;
+}
+.project-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.project-strip img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 2.22;
+  object-fit: cover;
+  border: 3px solid var(--ink);
+}
+.project-strip .pixel.square {
+  flex: none;
+  margin: 0;
+  width: 39px;
+  height: 39px;
+  font-size: 34px;
+}
+.project-caption small {
+  color: #914527;
+  font-size: 19px;
+}
+.project-caption h3 a {
+  text-underline-offset: 3px;
+}
+.race-menu .finish-contact {
+  border-block: 2px dashed #e1ad7b;
+  padding: 14px 0;
+  margin-top: 16px;
+}
+.finish-contact h3 {
+  font-size: 24px;
+  margin: 0 0 6px;
+}
+.finish-contact .mail {
+  font-size: 25px;
+  margin: 0;
+}
+.finish-contact button.pixel {
+  margin: 13px auto 0;
+  font-size: 19px;
+  width: 122px;
+}
+.finish-contact .socials {
+  gap: 7px 13px;
+  margin: 16px 0 0;
+  font-size: 13px;
+}
+@media (min-width: 960px) and (min-height: 650px) {
+  .at-flag .flag-note {
+    margin-left: 26vw;
+  }
+}
+@media (max-width: 640px) and (min-height: 521px) {
+  .race-route {
+    left: auto;
+    right: 5px;
+    transform: none;
+    width: 43vw;
+    font-size: 1.04em;
+  }
+  .race .race-exit {
+    font-size: clamp(16px, 4.6vw, 20px);
+    height: 2.15em;
+  }
+}
+@media (max-width: 460px) {
+  .flag-body {
+    padding-inline: 14px;
+  }
+  .flag-body .stats {
+    font-size: 11px;
+  }
+  .flag-body .stats b {
+    font-size: 28px;
+  }
+  .flag-body .years button {
+    font-size: 19px;
+    padding: 5px;
+  }
+  .flag-actions {
+    flex-direction: column;
+    gap: 13px;
+    padding: 14px 3px 16px;
+  }
+  .flag-body h2 {
+    font-size: 34px;
+  }
+  .flag-body p {
+    font-size: 13px;
+  }
+  .project-strip {
+    gap: 10px;
+  }
+  .project-strip .pixel.square {
+    width: 30px;
+    height: 36px;
+  }
+  .race-menu .finish-contact .mail {
+    font-size: 22px;
+  }
+}
+@media (max-height: 520px) {
+  .race .race-exit {
+    font-size: 16px;
+    top: 57px;
+  }
+  .race-menu.flag-note {
+    width: min(560px, 100%);
+    max-height: calc(100dvh - 64px);
+  }
+  .flag-ribbon {
+    font-size: 18px;
+    padding: 6px 12px;
+  }
+  .flag-body {
+    padding: 6px 17px;
+  }
+  .flag-actions {
+    padding: 9px 0 13px;
+    margin-top: 4px;
+  }
+  .flag-body .stats {
+    margin: 10px 0 0;
+  }
+  .flag-body .stats b {
+    font-size: 25px;
+  }
+  .flag-body .story {
+    margin-top: 6px;
+    min-height: 0;
+  }
+  .flag-body .years button {
+    font-size: 18px;
+    padding: 3px 8px;
+  }
+  .project-strip {
+    max-width: 260px;
+    margin: auto;
+  }
+  .flag-body h2 {
+    font-size: 28px;
+    margin: 5px auto;
+  }
+  .race-menu .finish-contact {
+    padding: 7px 0;
+    margin: 5px 0;
+  }
+  .finish-contact .socials {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flag-note {
+    animation: flag-arrive 0.23s ease-out;
+  }
+  @keyframes flag-arrive {
+    from {
+      transform: translateY(14px);
+      opacity: 0.3;
+    }
+  }
+}
+.race-veil {
+  z-index: 2;
+}
+.race > [inert] .race-exit {
+  visibility: hidden;
+}

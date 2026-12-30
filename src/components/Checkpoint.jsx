@@ -31,7 +31,7 @@ function Home({ begin }) {
   );
 }
 
-function About({ open }) {
+export function About({ open }) {
   return (
     <>
       <h2>{about.greeting}</h2>
@@ -60,14 +60,16 @@ function About({ open }) {
           </div>
         ))}
       </div>
-      <div className="note-actions">
-        <button className="pixel small orange" onClick={() => open("skills")}>
-          Open my toolkit
-        </button>
-        <button className="pixel small pale" onClick={() => open("about")}>
-          Full bio
-        </button>
-      </div>
+      {open && (
+        <div className="note-actions">
+          <button className="pixel small orange" onClick={() => open("skills")}>
+            Open my toolkit
+          </button>
+          <button className="pixel small pale" onClick={() => open("about")}>
+            Full bio
+          </button>
+        </div>
+      )}
     </>
   );
 }
@@ -166,7 +168,7 @@ const typeLabel = {
   achievement: "Achievement",
 };
 
-function Experience({ open, year, setYear }) {
+export function Experience({ open, year, setYear }) {
   const era = eras[year] || eras[0];
   const eraItems = milestones.filter((m) => m.era === era.id);
   const listRef = useRef(null);
@@ -192,7 +194,7 @@ function Experience({ open, year, setYear }) {
     <>
       <div className="note-head">
         <h2>My journey</h2>
-        <div id="years" role="group" aria-label="Journey eras">
+        <div id="years" className="years" role="group" aria-label="Journey eras">
           {eras.map((e, i) => (
             <button
               key={e.id}
@@ -213,7 +215,7 @@ function Experience({ open, year, setYear }) {
       </div>
       <div className="milestone-wrap" data-more={hasMore ? "true" : "false"}>
         <ul
-          className="milestone-mini note-scroll"
+          className="milestone-mini note-scroll story"
           ref={listRef}
           aria-live="polite"
         >
@@ -234,17 +236,22 @@ function Experience({ open, year, setYear }) {
           ))}
         </ul>
       </div>
-      <div className="note-actions note-foot">
-        <button className="pixel orange small" onClick={() => open("timeline")}>
-          Full timeline ({milestones.length})
-        </button>
-        {hasMore && <span className="scroll-hint">Scroll for more ↓</span>}
-      </div>
+      {open && (
+        <div className="note-actions note-foot">
+          <button
+            className="pixel orange small"
+            onClick={() => open("timeline")}
+          >
+            Full timeline ({milestones.length})
+          </button>
+          {hasMore && <span className="scroll-hint">Scroll for more ↓</span>}
+        </div>
+      )}
     </>
   );
 }
 
-function Contact() {
+export function Contact({ compact = false }) {
   const mail = useRef(null),
     phoneRef = useRef(null),
     timer = useRef(),
@@ -276,19 +283,27 @@ function Contact() {
   }
   return (
     <>
-      <h2>{contact.heading}</h2>
-      <p className="contact-sub">{contact.subline}</p>
+      {compact ? (
+        <h3>Get in touch with Yash</h3>
+      ) : (
+        <>
+          <h2>{contact.heading}</h2>
+          <p className="contact-sub">{contact.subline}</p>
+        </>
+      )}
       <div className="contact-lines">
         <a className="mail" ref={mail} href={"mailto:" + contact.email}>
           {contact.email}
         </a>
-        <a
-          className="phone"
-          ref={phoneRef}
-          href={"tel:" + contact.phone.replace(/\s+/g, "")}
-        >
-          {contact.phone}
-        </a>
+        {!compact && (
+          <a
+            className="phone"
+            ref={phoneRef}
+            href={"tel:" + contact.phone.replace(/\s+/g, "")}
+          >
+            {contact.phone}
+          </a>
+        )}
       </div>
       <div className="note-actions">
         <button
@@ -300,21 +315,23 @@ function Contact() {
         >
           {message}
         </button>
-        <button
-          className="pixel small pale"
-          onClick={() =>
-            copyValue(
-              contact.phone,
-              phoneRef,
-              setPhoneMsg,
-              "Copy phone",
-              phoneTimer,
-            )
-          }
-          aria-live="polite"
-        >
-          {phoneMsg}
-        </button>
+        {!compact && (
+          <button
+            className="pixel small pale"
+            onClick={() =>
+              copyValue(
+                contact.phone,
+                phoneRef,
+                setPhoneMsg,
+                "Copy phone",
+                phoneTimer,
+              )
+            }
+            aria-live="polite"
+          >
+            {phoneMsg}
+          </button>
+        )}
       </div>
       <div className="socials">
         {socialLinks.map(([label, url]) => (
@@ -323,11 +340,13 @@ function Contact() {
           </a>
         ))}
       </div>
-      <div className="contact-foot">
-        <span>{contact.location}</span>
-        <span>·</span>
-        <span>{contact.copyright}</span>
-      </div>
+      {!compact && (
+        <div className="contact-foot">
+          <span>{contact.location}</span>
+          <span>·</span>
+          <span>{contact.copyright}</span>
+        </div>
+      )}
     </>
   );
 }
@@ -345,7 +364,7 @@ export default function Checkpoint({
   setYear,
 }) {
   const { stop, moving, reduced, advance } = climb;
-  const panel = useRef(null);
+  const panel = climb.panel;
   useLayoutEffect(() => {
     const node = panel.current;
     if (!node) return;

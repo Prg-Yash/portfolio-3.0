@@ -1031,3 +1031,12 @@ export const trail = [
   { name: "Experience", place: "Sunset Ridge", height: 3230, minutes: 1080 },
   { name: "Contact", place: "Summit Camp", height: 3890, minutes: 1260 },
 ];
+
+// Derived summary export for Game Mode checkpoint notes (single source of truth).
+export const journey = eras.map((era) => {
+  const items = milestones.filter((m) => m.era === era.id);
+  return [
+    era.name + " (" + era.fullRange + ")",
+    items.map((m) => m.title).join(" · "),
+  ];
+});

@@ -30,6 +30,7 @@ test("Local artwork, screenshots and ambience are bundled", () => {
       "art/" + s + ".webp",
       "art/" + s + "-mobile.webp",
     ]),
+    "art/blue-hour.webp",
     "art/tree.webp",
     "art/tent.webp",
     "art/ground.webp",

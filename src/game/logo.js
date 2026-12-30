@@ -1,6 +1,72 @@
-export function drawLogo(canvas) {
+export function drawLogo(canvas, title = "YASH NIMSE") {
   // Hand-built block lettering with stepped highlights and a deep offset edge.
   const glyphs = {
+    U: [
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1100011",
+      "1111111",
+      "0111110",
+    ],
+    R: [
+      "1111110",
+      "1111111",
+      "1100011",
+      "1111110",
+      "1111100",
+      "1101100",
+      "1100110",
+      "1100011",
+      "1100011",
+    ],
+    T: [
+      "11111111",
+      "11111111",
+      "00011000",
+      "00011000",
+      "00011000",
+      "00011000",
+      "00011000",
+      "00011000",
+      "00011000",
+    ],
+    C: [
+      "0111111",
+      "1111111",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1100000",
+      "1111111",
+      "0111111",
+    ],
+    L: [
+      "110000",
+      "110000",
+      "110000",
+      "110000",
+      "110000",
+      "110000",
+      "110000",
+      "111111",
+      "111111",
+    ],
+    B: [
+      "1111110",
+      "1111111",
+      "1100011",
+      "1111110",
+      "1111110",
+      "1100011",
+      "1100011",
+      "1111111",
+      "1111110",
+    ],
     Y: [
       "1100011",
       "1100011",
@@ -82,10 +148,12 @@ export function drawLogo(canvas) {
   };
   const ctx = canvas.getContext("2d");
   const dots = [];
-  let px = 0;
-  for (const letter of "YASH NIMSE") {
+  let px = 0,
+    split = Infinity;
+  for (const letter of title) {
     if (letter === " ") {
       px += 17;
+      split = px;
       continue;
     }
     let rows = glyphs[letter];
@@ -113,6 +181,8 @@ export function drawLogo(canvas) {
   }
   for (let [x, y] of dots) {
     ctx.fillStyle = y < 14 ? "#fffbe6" : y < 31 ? "#fff1c9" : "#ffdf9b";
+    if (title === "SUMMIT RUSH" && x >= split)
+      ctx.fillStyle = y < 14 ? "#ffeb7c" : y < 31 ? "#ffae34" : "#ff7132";
     ctx.fillRect(x, y, 4, 4);
   }
   for (const [x, y] of [

@@ -3,7 +3,7 @@ import { trail } from "../content";
 import { lastStop } from "../game/route";
 import { MapIcon, SoundIcon, ExpandIcon, PeakIcon, ClockIcon } from "./Icons";
 
-export function Header({ climb, showMap }) {
+export function Header({ climb, showMap, play }) {
   const { sound, setSound } = climb;
   const [available, setAvailable] = useState(document.fullscreenEnabled);
   const [full, setFull] = useState(false);
@@ -22,10 +22,21 @@ export function Header({ climb, showMap }) {
   }
   return (
     <header>
-      <button className="pixel pale" id="map" onClick={showMap}>
-        <MapIcon />
-        Trail Map
-      </button>
+      <div className="actions">
+        <button className="pixel pale" id="map" onClick={showMap}>
+          <MapIcon />
+          Trail Map
+        </button>
+        <button className="pixel game-entry" onClick={play}>
+          <svg aria-hidden="true" viewBox="0 0 26 20">
+            <path d="M4 2h6v2h6V2h6v3h2v4h1v9h-6v-2h-2v-2H9v2H7v2H1V9h1V5h2Z" />
+            <path fill="#fff5cc" d="M6 6h2v2h2v2H8v2H6v-2H4V8h2Z" />
+            <path fill="#ef6543" d="M19 6h3v3h-3Z" />
+            <path fill="#62ede2" d="M15 9h3v3h-3Z" />
+          </svg>
+          Game Mode
+        </button>
+      </div>
       <div className="actions">
         <button
           className="pixel pale square"

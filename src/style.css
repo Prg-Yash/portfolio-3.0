@@ -1657,3 +1657,203 @@ dialog.wide {
     font-size: 15px;
   }
 }
+
+/* --- Opening preloader scene, dynamic sky, interactive hiker & camp --- */
+#intro[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--paper);
+  text-shadow: 0 3px #1a1235;
+  background:
+    linear-gradient(transparent 56%, #0c082a35 66%, #090622dc),
+    #090529 url("/art/blue-hour.webp") center/cover;
+  display: block;
+  overflow: hidden;
+}
+#intro::backdrop {
+  background: transparent;
+}
+#intro > canvas {
+  width: 100%;
+  height: 100%;
+}
+.mast,
+.boarding {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.mast {
+  top: 10%;
+  font-size: clamp(20px, 3.6vh, 33px);
+  letter-spacing: 0.27em;
+  display: grid;
+  gap: 1.4vh;
+  justify-items: center;
+}
+.mast canvas {
+  width: min(86vw, 76vh);
+  height: auto;
+}
+.boarding {
+  bottom: max(4%, env(safe-area-inset-bottom));
+  width: min(360px, 80vw);
+  font-size: clamp(20px, 3.1vh, 28px);
+}
+.boarding > div:first-child {
+  display: flex;
+  justify-content: space-between;
+}
+.track {
+  margin: 10px 0 1.8vh;
+  background: #241534;
+  box-shadow:
+    0 0 0 3px #ffdfa4,
+    0 0 0 6px #180e2b;
+  padding: 3px;
+}
+.track div {
+  height: clamp(8px, 1.5vh, 18px);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 12px, #342044 12px 15px),
+    linear-gradient(#fff68a 33%, #ffb03d 33% 75%, #f96d27 75%);
+}
+.boarding button {
+  padding: 10px 20px;
+  font-size: 21px;
+}
+.boarding button span,
+.boarding button:hover {
+  color: #ffb94a;
+}
+#intro button:focus-visible {
+  outline-color: #ffdc86;
+  outline-offset: 0;
+}
+.replay {
+  display: block;
+  margin: 15px auto 0;
+  color: #913919;
+  font:
+    400 22px/1 Pixel,
+    monospace;
+}
+#skies {
+  display: none;
+}
+#sky,
+#actor,
+#greet {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#actor,
+#greet {
+  z-index: 3;
+}
+#greet {
+  pointer-events: auto;
+  width: 0;
+  height: 0;
+}
+#stoke {
+  position: fixed;
+  z-index: 3;
+  left: 64.4%;
+  top: 83.2%;
+  width: max(54px, 9vh);
+  height: max(54px, 10vh);
+  transform: translate(-50%, -90%);
+}
+@media (max-aspect-ratio: 81/100) {
+  #stoke {
+    left: 32%;
+    top: 84%;
+    width: 15vw;
+    height: 8vh;
+  }
+}
+
+/* Compatibility for Game Mode FlagNote checkpoint panels */
+.years {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 5px;
+}
+.years button {
+  border-bottom: 3px solid transparent;
+  padding: 6px 9px;
+}
+.years button[aria-pressed="true"] {
+  background: #422643;
+  color: #fff3d8;
+  border-color: #f47636;
+}
+.flag-body .milestone-mini {
+  grid-template-columns: 1fr;
+  max-height: none;
+  text-align: left;
+}
+.flag-body .meta-strip {
+  margin-top: 12px;
+}
+
+/* Reserve a strip of trail beneath the cards for the hiker, map, camera & camp */
+.stop.note,
+#contact.stop {
+  top: 41%;
+  max-height: 55dvh;
+}
+#work.stop {
+  top: 41%;
+  max-height: 56dvh;
+}
+#history.stop {
+  top: 38.5%;
+  max-height: 55dvh;
+}
+@media (min-width: 621px) {
+  #contact.stop {
+    top: 40%;
+    max-height: 54dvh;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .stop.note,
+  #work.stop,
+  #history.stop,
+  #contact.stop {
+    left: 50%;
+    width: 92vw;
+    top: 41%;
+    max-height: 52dvh;
+  }
+  #work .gallery {
+    gap: 10px;
+  }
+  .note .socials {
+    flex-wrap: wrap;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  .stop.note,
+  #work.stop,
+  #history.stop,
+  #contact.stop {
+    top: 40%;
+    max-height: 54dvh;
+  }
+}

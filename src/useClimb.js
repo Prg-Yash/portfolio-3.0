@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { departureTime } from "./game/poses";
 import { createLandscape } from "./game/landscape";
 import {
   legDuration,
@@ -19,7 +20,11 @@ import {
 
 // Keep per-frame work out of the component tree. React only needs the start
 // and end of each walk, while the canvas needs the precise trail position.
-export function useClimb(paused) {
+export function useClimb(paused, project, year) {
+  const sky = useRef(null),
+    actor = useRef(null),
+    hit = useRef(null),
+    panel = useRef(null);
   const canvas = useRef(null),
     skies = useRef(null),
     altitude = useRef(null),
@@ -33,7 +38,14 @@ export function useClimb(paused) {
   const [reduced, setReduced] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const motion = useRef({ position: 0, leg: null, paused: false, reduced });
+  const scenery = useRef(null);
+  const motion = useRef({
+    taps: 0,
+    position: 0,
+    leg: null,
+    paused: false,
+    reduced,
+  });
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = () => setReduced(media.matches);
@@ -41,10 +53,12 @@ export function useClimb(paused) {
     return () => media.removeEventListener("change", onChange);
   }, []);
   useLayoutEffect(() => {
+    motion.current.project = project;
+    motion.current.year = year;
     motion.current.paused = paused;
     if (motion.current.leg) motion.current.leg.lastTime = performance.now();
     motion.current.reduced = reduced;
-  }, [paused, reduced]);
+  }, [paused, reduced, project, year]);
 
   const travel = useCallback((to, instant = false) => {
     const state = motion.current;
@@ -57,10 +71,12 @@ export function useClimb(paused) {
       setMoving(false);
       return;
     }
+    const delay = state.leg ? 0 : 1000 * departureTime(state.position);
     state.leg = {
+      delay,
       start: state.position,
       to,
-      elapsed: 0,
+      elapsed: -delay,
       lastTime: performance.now(),
       duration: Math.sqrt(Math.abs(to - state.position)) * legDuration,
     };
@@ -99,10 +115,17 @@ export function useClimb(paused) {
   }, [sound]);
 
   useLayoutEffect(() => {
-    const world = createLandscape(canvas.current, [
-      ...skies.current.querySelectorAll("img"),
-    ]);
     const state = motion.current;
+    const world = createLandscape(
+      canvas.current,
+      [...skies.current.querySelectorAll("img")],
+      sky.current,
+      actor.current,
+      hit.current,
+      panel,
+      state,
+    );
+    scenery.current = world;
     let frame,
       previous = performance.now(),
       lastDraw = -Infinity,
@@ -116,7 +139,7 @@ export function useClimb(paused) {
     document.addEventListener("visibilitychange", resetClock);
     function tick(now) {
       frame = requestAnimationFrame(tick);
-      const delta = Math.max(0, Math.min(90, now - previous));
+      const delta = Math.max(0, now - previous);
       previous = now;
       if (document.hidden || state.paused) return;
       const leg = state.leg;
@@ -159,10 +182,22 @@ export function useClimb(paused) {
     return () => {
       document.removeEventListener("visibilitychange", resetClock);
       cancelAnimationFrame(frame);
+      scenery.current = null;
       world.dispose();
     };
   }, []);
   return {
+    scenery,
+    sky,
+    actor,
+    hit,
+    panel,
+    stoke: () => {
+      motion.current.embers = performance.now();
+    },
+    greet: () => {
+      motion.current.taps++;
+    },
     canvas,
     skies,
     altitude,

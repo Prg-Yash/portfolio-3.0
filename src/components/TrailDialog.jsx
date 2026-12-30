@@ -330,6 +330,7 @@ export default function TrailDialog({
   cycle,
   selectProject,
   open,
+  replay,
 }) {
   const dialog = useRef(null),
     paper = useRef(null);
@@ -408,6 +409,11 @@ export default function TrailDialog({
                 <em>{readings(i).altitude}</em>
               </button>
             ))}
+            {replay && (
+              <button className="replay" onClick={replay}>
+                ▶ Replay intro
+              </button>
+            )}
           </>
         )}
       </div>

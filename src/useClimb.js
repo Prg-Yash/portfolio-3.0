@@ -279,31 +279,63 @@ export function useTrailControls({ paused, advance, showMap, cycle }) {
       }
     }
     function begin(e) {
-      origin =
-        e.touches.length === 1
-          ? { x: e.touches[0].clientX, y: e.touches[0].clientY, el: e.target }
-          : null;
+      if (e.touches.length !== 1) {
+        origin = null;
+        return;
+      }
+      const el = e.target;
+      const inNote = el.closest?.(".note");
+      const scrollEl = inNote
+        ? el.closest?.(".note-scroll") || inNote
+        : null;
+      origin = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        el,
+        inNote: Boolean(inNote),
+        scrollEl,
+        startTop: scrollEl ? scrollEl.scrollTop : 0,
+      };
+    }
+    function cancel() {
+      origin = null;
     }
     function end(e) {
       if (!origin) return;
-      const { x, y, el } = origin;
+      const { x, y, el, inNote, scrollEl, startTop } = origin;
       origin = null;
       const dx = x - e.changedTouches[0].clientX,
         dy = y - e.changedTouches[0].clientY;
-      const scroller = getActiveScroller();
-      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 48) {
-        if (el.closest(".gallery")) cycle(Math.sign(dx));
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+        if (el.closest?.(".gallery")) cycle(Math.sign(dx));
         else advance(Math.sign(dx));
-      } else if (Math.abs(dy) > 52 && !scroller) advance(Math.sign(dy));
+      } else if (Math.abs(dy) > 44) {
+        // Swiping outside the card always moves the hiker immediately.
+        if (!inNote) {
+          advance(Math.sign(dy));
+          return;
+        }
+        // Inside a card, only move if the card itself didn't scroll in this gesture.
+        const scrolled =
+          scrollEl && Math.abs(scrollEl.scrollTop - startTop) > 4;
+        const canStillScroll =
+          scrollEl &&
+          (dy > 0
+            ? scrollEl.scrollHeight - scrollEl.clientHeight - scrollEl.scrollTop > 2
+            : scrollEl.scrollTop > 2);
+        if (!scrolled && !canStillScroll) advance(Math.sign(dy));
+      }
     }
     window.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("keydown", down);
     window.addEventListener("touchstart", begin, { passive: true });
+    window.addEventListener("touchcancel", cancel, { passive: true });
     window.addEventListener("touchend", end, { passive: true });
     return () => {
       window.removeEventListener("wheel", wheel);
       window.removeEventListener("keydown", down);
       window.removeEventListener("touchstart", begin);
+      window.removeEventListener("touchcancel", cancel);
       window.removeEventListener("touchend", end);
     };
   }, [paused, advance, showMap, cycle]);

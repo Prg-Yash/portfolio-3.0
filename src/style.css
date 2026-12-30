@@ -862,7 +862,13 @@ dialog::backdrop {
 
 body,
 main {
-  touch-action: auto;
+  touch-action: none;
+}
+.note,
+.note-body,
+.milestone-mini,
+dialog {
+  touch-action: pan-y;
 }
 
 .note {
@@ -1855,5 +1861,326 @@ dialog.wide {
   #contact.stop {
     top: 40%;
     max-height: 54dvh;
+  }
+}
+
+/* --- Compact wide 3-column Journey card: show all milestones above the hiker --- */
+#history,
+#history.stop {
+  width: min(1060px, 93vw);
+  top: 40.5%;
+  max-height: 55dvh;
+  padding: 13px 20px 15px;
+}
+#history .label {
+  font-size: 16px;
+  line-height: 1;
+  margin-bottom: 2px;
+  flex: none;
+}
+.journey-head {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+.journey-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#history h2 {
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 0.95;
+  margin: 0;
+}
+#history #years {
+  margin: 0;
+  gap: 6px;
+  justify-content: flex-end;
+}
+#history #years button {
+  font-size: clamp(16px, 1.3vw, 20px);
+  padding: 4px 10px;
+}
+#history .era-head {
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0;
+}
+#history .era-head h3 {
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.05;
+  margin: 0;
+}
+#history .era-head h3 small {
+  font-size: clamp(14px, 1.1vw, 17px);
+}
+#history .era-tagline {
+  display: inline;
+  font:
+    500 12px/1.2 Inter,
+    sans-serif;
+  color: #5e3832;
+  margin: 0;
+}
+#history .era-count {
+  font-size: 15px;
+  white-space: nowrap;
+}
+#history .milestone-mini {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 6px;
+  padding-right: 4px;
+  padding-bottom: 2px;
+}
+#history .milestone-mini li {
+  padding: 5px 8px;
+  gap: 1px;
+  border-width: 2px;
+}
+#history .ms-top {
+  gap: 6px;
+}
+#history .ms-badge {
+  font-size: 12px;
+  padding: 2px 5px 2px;
+}
+#history .ms-year {
+  font-size: 14px;
+}
+#history .milestone-mini strong {
+  font-size: 12px;
+  line-height: 1.18;
+}
+#history .ms-org {
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+#history .ms-hi {
+  font-size: 10.5px;
+  line-height: 1.15;
+}
+#history .note-foot {
+  margin-top: 8px;
+  padding-bottom: 4px;
+  gap: 14px;
+}
+#history .note-foot .pixel.small {
+  font-size: 19px;
+  height: 1.65em;
+  padding: 0.25em 0.65em 0.35em;
+}
+@media (max-width: 960px) and (min-width: 621px) {
+  #history,
+  #history.stop {
+    width: min(860px, 92vw);
+  }
+  #history .milestone-mini {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 621px) and (max-height: 780px) {
+  #history,
+  #history.stop {
+    width: min(1060px, 93vw);
+    top: 40.5%;
+    max-height: 55dvh;
+    padding: 12px 18px 14px;
+  }
+  #history h2 {
+    font-size: 30px;
+    margin: 0;
+  }
+}
+@media (max-width: 620px) {
+  #history,
+  #history.stop {
+    width: 93vw;
+    top: 41%;
+    max-height: 52dvh;
+    padding: 13px 13px 15px;
+  }
+  .journey-top {
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  #history .era-tagline {
+    display: none;
+  }
+  #history .milestone-mini {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Pin header + primary action buttons in first view on ALL checkpoint notes --- */
+.stop.note {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(14px, 1.8vw, 24px) clamp(18px, 2.2vw, 30px)
+    clamp(16px, 1.8vw, 22px);
+}
+.stop.note .label {
+  flex: none;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.stop.note .note-head h2 {
+  font-size: clamp(28px, min(3.4vw, 5.2vh), 46px);
+  line-height: 0.96;
+  margin: 2px 0 8px;
+}
+.note-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-right: 2px;
+}
+.stop.note .note-foot {
+  flex: none;
+  margin-top: 10px;
+  padding-bottom: 5px;
+}
+.stop.note .note-foot .pixel.small {
+  font-size: clamp(18px, 1.45vw, 22px);
+  height: 1.68em;
+  padding: 0.25em 0.65em 0.35em;
+}
+#about.stop {
+  width: min(640px, 88vw);
+  top: 46%;
+  max-height: 54dvh;
+}
+#about .bio-lead {
+  font-size: clamp(12.5px, 1vw, 14.5px);
+  line-height: 1.4;
+}
+#about .stats {
+  margin: 10px auto;
+  font-size: 12px;
+}
+#about .stats b {
+  font-size: clamp(26px, 2.5vw, 32px);
+}
+#about .meta-strip {
+  gap: 4px;
+  padding: 8px 10px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.32;
+}
+#about .meta-k {
+  font-size: 14px;
+}
+#work.stop {
+  width: min(600px, 90vw);
+  top: 40.5%;
+  max-height: 56dvh;
+}
+#work .tabs {
+  margin: 0 0 8px;
+}
+#work .tabs button {
+  font-size: clamp(15px, 1.3vw, 18px);
+  padding: 4px 9px;
+}
+.work-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+#work #project img {
+  max-height: 23vh;
+  width: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+#work #project strong {
+  font-size: clamp(22px, 2vw, 28px);
+  margin: 5px auto 1px;
+}
+#work #projectsub {
+  margin: 4px 0 0;
+}
+#work .proj-meta {
+  font-size: 16px;
+}
+#work .proj-tagline {
+  font-size: 12.5px;
+}
+#contact.stop {
+  width: min(620px, 90vw);
+  top: 40.5%;
+  max-height: 54dvh;
+}
+.contact-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#contact .contact-sub {
+  font-size: clamp(12.5px, 1vw, 14.5px);
+  line-height: 1.38;
+  margin: 0 auto 8px;
+}
+#contact .contact-lines {
+  gap: 2px;
+  margin-bottom: 6px;
+}
+#contact .contact-lines .mail {
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+#contact .contact-lines .phone {
+  font-size: 19px;
+}
+#contact .socials {
+  margin: 6px 0 2px;
+  gap: 6px 16px;
+  font-size: 13px;
+}
+#contact .contact-foot {
+  margin-top: 4px;
+  font-size: 15px;
+}
+@media (max-width: 620px) {
+  #about.stop {
+    width: 82vw;
+    left: 55%;
+    top: 47%;
+    max-height: 52dvh;
+    padding: 13px 14px 15px;
+  }
+  #work.stop,
+  #contact.stop {
+    width: 93vw;
+    top: 41%;
+    max-height: 52dvh;
+    padding: 13px 14px 15px;
+  }
+  .stop.note .note-foot {
+    gap: 12px;
+    margin-top: 8px;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  #about.stop,
+  #work.stop,
+  #history.stop,
+  #contact.stop {
+    top: 40%;
+    max-height: 54dvh;
+    padding: 10px 16px 12px;
+  }
+  #work #project img {
+    max-height: 19vh;
   }
 }

@@ -32,9 +32,8 @@ function Home({ begin }) {
 }
 
 export function About({ open }) {
-  return (
+  const body = (
     <>
-      <h2>{about.greeting}</h2>
       <p className="bio-lead">{about.paragraphs[0]}</p>
       <div className="stats">
         {about.stats.map(([num, label]) => (
@@ -60,8 +59,20 @@ export function About({ open }) {
           </div>
         ))}
       </div>
+    </>
+  );
+  return (
+    <>
+      <div className="note-head">
+        <h2>{about.greeting}</h2>
+      </div>
+      {open ? (
+        <div className="note-body note-scroll">{body}</div>
+      ) : (
+        body
+      )}
       {open && (
-        <div className="note-actions">
+        <div className="note-actions note-foot">
           <button className="pixel small orange" onClick={() => open("skills")}>
             Open my toolkit
           </button>
@@ -103,50 +114,54 @@ function Work({ open, sector, setSector, projects, cycle, index, reduced }) {
   const details = () => open("project");
   return (
     <>
-      <h2>Selected work</h2>
-      <div className="tabs" role="group" aria-label="Filter projects">
-        {sectors.map((s) => (
+      <div className="note-head">
+        <h2>Selected work</h2>
+        <div className="tabs" role="group" aria-label="Filter projects">
+          {sectors.map((s) => (
+            <button
+              key={s.id}
+              aria-pressed={sector === s.id}
+              onClick={() => setSector(s.id)}
+            >
+              {s.label} ({s.count})
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="note-body note-scroll work-body">
+        <div className="gallery">
           <button
-            key={s.id}
-            aria-pressed={sector === s.id}
-            onClick={() => setSector(s.id)}
+            className="pixel pale square"
+            aria-label="Previous project"
+            onClick={() => cycle(-1)}
           >
-            {s.label} ({s.count})
+            ‹
           </button>
-        ))}
+          <button
+            id="project"
+            ref={card}
+            aria-label="Project details"
+            onClick={details}
+          >
+            <img src={project.cover} alt={project.title + " website"} />
+            <strong>{project.title}</strong>
+          </button>
+          <button
+            className="pixel pale square"
+            aria-label="Next project"
+            onClick={() => cycle(1)}
+          >
+            ›
+          </button>
+        </div>
+        <div id="projectsub" aria-live="polite">
+          <span className="proj-meta">
+            {index + 1} / {projects.length} · {project.sector} · {project.year}
+          </span>
+          <span className="proj-tagline">{project.category}</span>
+        </div>
       </div>
-      <div className="gallery">
-        <button
-          className="pixel pale square"
-          aria-label="Previous project"
-          onClick={() => cycle(-1)}
-        >
-          ‹
-        </button>
-        <button
-          id="project"
-          ref={card}
-          aria-label="Project details"
-          onClick={details}
-        >
-          <img src={project.cover} alt={project.title + " website"} />
-          <strong>{project.title}</strong>
-        </button>
-        <button
-          className="pixel pale square"
-          aria-label="Next project"
-          onClick={() => cycle(1)}
-        >
-          ›
-        </button>
-      </div>
-      <div id="projectsub" aria-live="polite">
-        <span className="proj-meta">
-          {index + 1} / {projects.length} · {project.sector} · {project.year}
-        </span>
-        <span className="proj-tagline">{project.category}</span>
-      </div>
-      <div className="note-actions">
+      <div className="note-actions note-foot">
         <button className="pixel orange small" onClick={details}>
           View project
         </button>
@@ -192,26 +207,28 @@ export function Experience({ open, year, setYear }) {
 
   return (
     <>
-      <div className="note-head">
-        <h2>My journey</h2>
-        <div id="years" className="years" role="group" aria-label="Journey eras">
-          {eras.map((e, i) => (
-            <button
-              key={e.id}
-              aria-pressed={i === year}
-              onClick={() => setYear(i)}
-            >
-              {e.range}
-            </button>
-          ))}
+      <div className="note-head journey-head">
+        <div className="journey-top">
+          <h2>My journey</h2>
+          <div id="years" className="years" role="group" aria-label="Journey eras">
+            {eras.map((e, i) => (
+              <button
+                key={e.id}
+                aria-pressed={i === year}
+                onClick={() => setYear(i)}
+              >
+                {e.range}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="era-head">
           <h3>
             {era.name} <small>({era.fullRange})</small>
+            <span className="era-tagline"> · {era.tagline}</span>
           </h3>
           <span className="era-count">{eraItems.length} milestones</span>
         </div>
-        <p className="era-tagline">{era.tagline}</p>
       </div>
       <div className="milestone-wrap" data-more={hasMore ? "true" : "false"}>
         <ul
@@ -281,21 +298,47 @@ export function Contact({ compact = false }) {
     clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setLabel(resetLabel), 2100);
   }
+  if (compact) {
+    return (
+      <>
+        <h3>Get in touch with Yash</h3>
+        <div className="contact-lines">
+          <a className="mail" ref={mail} href={"mailto:" + contact.email}>
+            {contact.email}
+          </a>
+        </div>
+        <div className="note-actions">
+          <button
+            className="pixel small orange"
+            onClick={() =>
+              copyValue(contact.email, mail, setMessage, "Copy email", timer)
+            }
+            aria-live="polite"
+          >
+            {message}
+          </button>
+        </div>
+        <div className="socials">
+          {socialLinks.map(([label, url]) => (
+            <a key={label} href={url} target="_blank" rel="noopener">
+              {label}
+            </a>
+          ))}
+        </div>
+      </>
+    );
+  }
   return (
     <>
-      {compact ? (
-        <h3>Get in touch with Yash</h3>
-      ) : (
-        <>
-          <h2>{contact.heading}</h2>
-          <p className="contact-sub">{contact.subline}</p>
-        </>
-      )}
-      <div className="contact-lines">
-        <a className="mail" ref={mail} href={"mailto:" + contact.email}>
-          {contact.email}
-        </a>
-        {!compact && (
+      <div className="note-head">
+        <h2>{contact.heading}</h2>
+      </div>
+      <div className="note-body note-scroll contact-body">
+        <p className="contact-sub">{contact.subline}</p>
+        <div className="contact-lines">
+          <a className="mail" ref={mail} href={"mailto:" + contact.email}>
+            {contact.email}
+          </a>
           <a
             className="phone"
             ref={phoneRef}
@@ -303,9 +346,21 @@ export function Contact({ compact = false }) {
           >
             {contact.phone}
           </a>
-        )}
+        </div>
+        <div className="socials">
+          {socialLinks.map(([label, url]) => (
+            <a key={label} href={url} target="_blank" rel="noopener">
+              {label}
+            </a>
+          ))}
+        </div>
+        <div className="contact-foot">
+          <span>{contact.location}</span>
+          <span>·</span>
+          <span>{contact.copyright}</span>
+        </div>
       </div>
-      <div className="note-actions">
+      <div className="note-actions note-foot">
         <button
           className="pixel small orange"
           onClick={() =>
@@ -315,38 +370,22 @@ export function Contact({ compact = false }) {
         >
           {message}
         </button>
-        {!compact && (
-          <button
-            className="pixel small pale"
-            onClick={() =>
-              copyValue(
-                contact.phone,
-                phoneRef,
-                setPhoneMsg,
-                "Copy phone",
-                phoneTimer,
-              )
-            }
-            aria-live="polite"
-          >
-            {phoneMsg}
-          </button>
-        )}
+        <button
+          className="pixel small pale"
+          onClick={() =>
+            copyValue(
+              contact.phone,
+              phoneRef,
+              setPhoneMsg,
+              "Copy phone",
+              phoneTimer,
+            )
+          }
+          aria-live="polite"
+        >
+          {phoneMsg}
+        </button>
       </div>
-      <div className="socials">
-        {socialLinks.map(([label, url]) => (
-          <a key={label} href={url} target="_blank" rel="noopener">
-            {label}
-          </a>
-        ))}
-      </div>
-      {!compact && (
-        <div className="contact-foot">
-          <span>{contact.location}</span>
-          <span>·</span>
-          <span>{contact.copyright}</span>
-        </div>
-      )}
     </>
   );
 }

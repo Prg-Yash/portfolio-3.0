@@ -610,46 +610,52 @@ export function createLandscape(land, layers, sky, actor, hit, panel, state) {
   }
   function ropeLadder({ rail, top, base, scale, left }, roll, t) {
     if (!roll) return;
-    const half = round(6.5 * scale),
+    const half = Math.max(3, round(4.2 * scale)),
       span = round((base - top) * roll);
+    const ropeW = Math.max(2, round(1.8 * scale)),
+      ropeCore = Math.max(1, ropeW - 1),
+      rungH = Math.max(3, round(2.6 * scale)),
+      knot = Math.max(3, round(3.2 * scale)),
+      tetherH = Math.max(2, round(2 * scale));
     // Each rung is tied into both side ropes.
     const bow = (y) =>
       round(
         Math.sin((Math.PI * y) / (base - top)) *
           (1 - roll) *
-          8 *
+          6 *
           Math.sin(t * 11),
       );
     for (let side of [-1, 1]) {
       const x = rail + side * half;
-      line(x, top + 3, left + 5, top + 3, ink, 5);
-      line(x, top + 2, left + 5, top + 2, "#b05b35", 2);
+      line(x, top + 2, left + 3, top + 2, ink, tetherH);
+      line(x, top + 1, left + 3, top + 1, "#b05b35", Math.max(1, tetherH - 1));
       if (roll === 1) {
-        rect(x - 2, top, 4, span, ink);
-        rect(x - 1, top, 2, span, "#ffba69");
-        for (let y = 0; y < span; y += 5) rect(x - 1, top + y, 2, 1, "#a65c38");
+        rect(x - ropeW / 2, top, ropeW, span, ink);
+        rect(x - ropeCore / 2, top, ropeCore, span, "#ffba69");
+        for (let y = 0; y < span; y += 5)
+          rect(x - ropeCore / 2, top + y, ropeCore, 1, "#a65c38");
       } else
         for (let y = 0; y <= span; y++) {
-          rect(x + bow(y) - 2, top + y, 4, 2, ink);
+          rect(x + bow(y) - ropeW / 2, top + y, ropeW, 2, ink);
           rect(
-            x + bow(y) - 1,
+            x + bow(y) - ropeCore / 2,
             top + y,
-            2,
+            ropeCore,
             1,
             y % 5 === 0 ? "#a65c38" : "#ffba69",
           );
         }
-      rect(x - 3, top - 3, 7, 7, ink);
-      rect(x - 2, top - 2, 5, 4, "#c97643");
-      rect(x, top - 2, 2, 2, "#ffdf82");
+      const kh = knot / 2;
+      rect(x - kh, top - kh, knot, knot, ink);
+      rect(x - kh + 1, top - kh + 1, Math.max(1, knot - 2), Math.max(1, knot - 2), "#c97643");
+      rect(x, top - kh + 1, 1, 1, "#ffdf82");
     }
-    for (let i = 8; i < span - 3; i += Math.max(1, round(10 * scale))) {
-      const x = rail + bow(i) - half - 3;
-      rect(x, top + i, 2 * half + 7, 6, ink);
-      rect(x + 1, top + i + 1, 2 * half + 5, 3, "#bf6236");
-      rect(x + 1, top + i + 1, 2 * half + 5, 1, "#ffe894");
-      for (const j of [x + 3, x + 3 + 2 * half])
-        rect(j - 1, top + i + 2, 2, 2, "#6f3937");
+    const step = Math.max(9, round(11 * scale));
+    for (let i = 7; i < span - 3; i += step) {
+      const x = rail + bow(i) - half - 2;
+      rect(x, top + i, 2 * half + 4, rungH, ink);
+      rect(x + 1, top + i + 1, 2 * half + 2, Math.max(1, rungH - 2), "#bf6236");
+      rect(x + 1, top + i + 1, 2 * half + 2, 1, "#ffe894");
     }
   }
   const props = createProps({ rect, line });
@@ -734,13 +740,12 @@ export function createLandscape(land, layers, sky, actor, hit, panel, state) {
       const bounds = panel.current.getBoundingClientRect();
       const left = (bounds.left * w) / innerWidth,
         top = (bounds.top * h) / innerHeight;
-      const scale = Math.min(
-        origin.z,
-        top / 38,
-        left / 24,
-        phone ? 1.33 : 1.57,
+      const scale = Math.max(
+        phone ? 1.15 : 1.25,
+        Math.min(origin.z, top / 32, phone ? 1.55 : origin.z),
       );
-      const rail = Math.max(left * 0.5, left - 19 * scale);
+      const half = Math.max(3, round(4.2 * scale));
+      const rail = Math.max(half + 4, left - Math.max(9, round(11 * scale)));
       const edge = {
         rail,
         base: foot(cam + rail - anchor),
